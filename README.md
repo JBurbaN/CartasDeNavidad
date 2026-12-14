@@ -80,6 +80,8 @@ Ninguna es secreta.
 
 **Interfaz:** se publica sola. Cloudflare Pages está conectado a este repositorio y compila `frontend/` con cada `git push` a `main`.
 
+Para eso, la app de Cloudflare necesita permiso sobre este repositorio: en [github.com/settings/installations](https://github.com/settings/installations), abre **Cloudflare Workers and Pages → Configure → Repository access** y agrega `CartasDeNavidad`. Si la app no aparece, instálala desde [github.com/apps/cloudflare-workers-and-pages](https://github.com/apps/cloudflare-workers-and-pages).
+
 **API:** se publica a mano, porque cambia poco. La primera vez inicia sesión con `npx wrangler login`.
 
 ```bash
