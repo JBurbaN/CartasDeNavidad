@@ -76,4 +76,31 @@ Con la API encendida, `npm run test:api` (en `worker/`) recorre todas las operac
 
 Ninguna es secreta.
 
-<!-- despliegue -->
+## Publicar una versión nueva
+
+**Interfaz:** se publica sola. Cloudflare Pages está conectado a este repositorio y compila `frontend/` con cada `git push` a `main`.
+
+**API:** se publica a mano, porque cambia poco. La primera vez inicia sesión con `npx wrangler login`.
+
+```bash
+cd worker
+npm run deploy
+```
+
+**Base de datos:** para cambiar la tabla, agrega un archivo nuevo en `worker/migrations/` (por ejemplo `0002_descripcion.sql`) y aplícalo antes de publicar la API:
+
+```bash
+cd worker
+npm run db:migrate:remote
+```
+
+Cada migración se aplica una sola vez. Publicar la interfaz o la API nunca reinicia ni borra las cartas.
+
+### Copia de seguridad
+
+```bash
+cd worker
+npx wrangler d1 export cartas-de-navidad --remote --output=../cartas.sql
+```
+
+El archivo contiene las cartas de la familia: no lo subas al repositorio.
