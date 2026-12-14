@@ -1,0 +1,17 @@
+{
+  "name": "cartas-de-navidad-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --var ALLOWED_ORIGINS:http://localhost:5173",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply cartas-de-navidad --local",
+    "db:migrate:remote": "wrangler d1 migrations apply cartas-de-navidad --remote",
+    "test:api": "node test/api.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cartas-de-navidad-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Sitios que pueden usar la API, separados por comas.
+    "ALLOWED_ORIGINS": "https://cartas-de-navidad.pages.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cartas-de-navidad",
+      "database_id": "2f050969-644d-4c2f-8fa7-a345c0ccbd2d",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
