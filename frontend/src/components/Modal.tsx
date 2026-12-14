@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { wait } from "./motion";
 
 export type CloseModal = (then?: () => void) => void;
 
@@ -7,14 +8,27 @@ interface Props {
   className?: string;
   /** Permite cerrar tocando fuera. Se desactiva al escribir para no perder texto. */
   closeOnBackdrop?: boolean;
+  /** Impide cerrar, por ejemplo mientras se guarda. */
+  locked?: boolean;
+  /** Animación propia de salida. No se usa cuando se pasa directamente a otra ventana. */
+  exit?: () => Promise<void>;
   onClose: () => void;
   children: (close: CloseModal) => ReactNode;
 }
 
 const EXIT_MS = 180;
 
-export function Modal({ label, className = "", closeOnBackdrop = true, onClose, children }: Props) {
+export function Modal({
+  label,
+  className = "",
+  closeOnBackdrop = true,
+  locked = false,
+  exit,
+  onClose,
+  children,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const leaving = useRef(false);
   const finished = useRef(false);
   const [closing, setClosing] = useState(false);
 
@@ -33,9 +47,12 @@ export function Modal({ label, className = "", closeOnBackdrop = true, onClose, 
     then?.();
   };
 
-  const close: CloseModal = (then) => {
+  const close: CloseModal = async (then) => {
+    if (leaving.current) return;
+    leaving.current = true;
     setClosing(true);
-    setTimeout(() => finish(then), EXIT_MS);
+    await (exit && !then ? exit() : wait(EXIT_MS));
+    finish(then);
   };
 
   return (
@@ -46,11 +63,11 @@ export function Modal({ label, className = "", closeOnBackdrop = true, onClose, 
       data-closing={closing || undefined}
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        if (!locked) close();
       }}
       onClose={() => finish()}
       onClick={(event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) close();
+        if (closeOnBackdrop && !locked && event.target === event.currentTarget) close();
       }}
     >
       {children(close)}

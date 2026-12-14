@@ -1,0 +1,253 @@
+/* Sobres: apertura, publicación, selector de diseño y vista previa. */
+@layer components {
+  .envelope {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .envelope__flap,
+  .envelope__flap-open {
+    transform-origin: 0 3px;
+  }
+
+  /* Cerrar: entra el papel, baja la solapa y se estampa el sello */
+  .envelope__paper {
+    transition: transform 420ms cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  .envelope__flap-open {
+    transform: scaleY(0);
+    transition: transform 190ms ease-in 240ms;
+  }
+  .envelope__flap {
+    transition: transform 190ms ease-out 420ms;
+  }
+  .envelope__seal {
+    transform-origin: 150px 112px;
+    transition:
+      transform 260ms cubic-bezier(0.3, 1.5, 0.6, 1) 640ms,
+      opacity 120ms 640ms;
+  }
+
+  /* Abrir: salta el sello, sube la solapa y asoma el papel */
+  .envelope[data-open] .envelope__seal {
+    transform: scale(1.4);
+    opacity: 0;
+    transition:
+      transform 160ms,
+      opacity 160ms;
+  }
+  .envelope[data-open] .envelope__flap {
+    transform: scaleY(0);
+    transition: transform 190ms ease-in 120ms;
+  }
+  .envelope[data-open] .envelope__flap-open {
+    transform: scaleY(-1);
+    transition: transform 190ms ease-out 310ms;
+  }
+  .envelope[data-open] .envelope__paper {
+    transform: translateY(-104px);
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 430ms;
+  }
+
+  /* Leer una carta */
+  .modal--read {
+    width: min(100%, 44rem);
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom));
+    animation: none;
+  }
+  .modal--read::backdrop {
+    background: rgb(10 24 30 / 0.88);
+  }
+  .modal--read[data-closing] {
+    opacity: 1;
+    transform: none;
+  }
+  .modal--read[data-closing]::backdrop {
+    transition-duration: 620ms;
+  }
+  .reading__bar {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+  }
+  .reading__bar .button {
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  }
+  .reading .letter {
+    transform-origin: 50% 0;
+    animation: unfold 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .modal--read[data-closing] .reading {
+    opacity: 0;
+    transition: opacity 170ms;
+  }
+  .envelope-stage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .envelope-stage__envelope {
+    width: min(78vw, 24rem);
+  }
+
+  /* Colgar una carta */
+  .modal--publish {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    animation: none;
+  }
+  .modal--publish::backdrop {
+    background: rgb(10 24 30 / 0.94);
+    transition: background 500ms;
+  }
+  .modal--publish:has([data-stage="flying"])::backdrop {
+    background: rgb(10 24 30 / 0);
+  }
+  .publish {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: max(1.5rem, env(safe-area-inset-top)) 1rem 1.5rem;
+  }
+  .publish__message {
+    color: var(--color-snow);
+    font-family: var(--font-title);
+    font-size: 1.7rem;
+    text-align: center;
+  }
+  .publish[data-stage="flying"] .publish__message {
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+  .publish__scene {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    width: 100%;
+    min-height: 0;
+  }
+  .publish__scene > * {
+    grid-area: 1 / 1;
+  }
+  .publish__paper {
+    width: min(100%, 27rem);
+    max-height: calc(100dvh - 7rem);
+    overflow: hidden;
+    animation: sheet-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .publish[data-stage="folding"] .publish__paper {
+    transform: translateY(-3rem) scale(0.5, 0.3);
+    opacity: 0;
+    transition:
+      transform 520ms cubic-bezier(0.5, 0, 0.3, 1),
+      opacity 200ms 340ms;
+  }
+  .publish__envelope {
+    width: min(72vw, 21rem);
+  }
+  .publish[data-stage="folding"] .publish__envelope {
+    animation: sheet-in 460ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms backwards;
+  }
+
+  /* Selector de diseño */
+  .designs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  @media (min-width: 560px) {
+    .designs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .design {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0.7rem 0.7rem 0.75rem;
+    border: 2px solid #dfcfae;
+    border-radius: 0.6rem;
+    background: #fff;
+    cursor: pointer;
+  }
+  .design input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .design:has(:checked) {
+    border-color: #24523e;
+    background: #eef4ea;
+    box-shadow: 0 0 0 2px #24523e;
+  }
+  .design:has(:focus-visible) {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+  .designs[data-invalid] .design {
+    border-color: var(--color-red);
+  }
+  .design__art {
+    margin-bottom: 0.6rem;
+    padding: 40% 6% 6%;
+    border-radius: 0.35rem;
+    background: #1d4350;
+  }
+  .design__name {
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .design__detail {
+    margin-top: 0.15rem;
+    color: var(--color-ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+  .design__check {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    display: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #24523e;
+    color: #fff;
+  }
+  .design:has(:checked) .design__check {
+    display: grid;
+  }
+  .preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1.3rem 0.8rem 1.4rem;
+    border-radius: 0.6rem;
+    background: linear-gradient(#173640, #3a6a78);
+  }
+  .preview__closed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .preview__closed .envelope {
+    width: min(70%, 14rem);
+  }
+  .preview .letter {
+    width: 100%;
+    max-width: 27rem;
+    margin-inline: auto;
+  }
+}

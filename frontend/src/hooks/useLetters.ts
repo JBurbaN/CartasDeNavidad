@@ -24,14 +24,17 @@ export function useLetters() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [reload]);
 
-  const save = async (input: LetterInput, id?: string) => {
-    const saved = id ? await lettersApi.update(id, input) : await lettersApi.create(input);
-    setLetters((current) =>
-      id ? (current ?? []).map((letter) => (letter.id === id ? saved : letter)) : [saved, ...(current ?? [])],
-    );
-    void reload();
+  const put = (saved: Letter) =>
+    setLetters((current) => [saved, ...(current ?? []).filter((letter) => letter.id !== saved.id)]);
+
+  const create = async (id: string, input: LetterInput) => put(await lettersApi.create(id, input));
+
+  const update = async (id: string, input: LetterInput) => {
+    const saved = await lettersApi.update(id, input);
+    setLetters((current) => (current ?? []).map((letter) => (letter.id === id ? saved : letter)));
   };
 
+  /** Borra en el servidor. La carta sigue en pantalla hasta llamar a `forget`, para poder animar su salida. */
   const remove = async (id: string) => {
     try {
       await lettersApi.remove(id);
@@ -39,9 +42,9 @@ export function useLetters() {
       // Si otra persona ya la eliminó, el resultado es el mismo.
       if (!(cause instanceof ApiError && cause.status === 404)) throw cause;
     }
-    setLetters((current) => (current ?? []).filter((letter) => letter.id !== id));
-    void reload();
   };
 
-  return { letters, error, reload, save, remove };
+  const forget = (id: string) => setLetters((current) => (current ?? []).filter((letter) => letter.id !== id));
+
+  return { letters, error, reload, create, update, remove, forget };
 }

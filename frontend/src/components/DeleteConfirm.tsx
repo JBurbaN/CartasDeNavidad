@@ -25,7 +25,7 @@ export function DeleteConfirm({ name, onConfirm, onCancel }: Props) {
   return (
     <div className="p-6 sm:p-7">
       <h2 className="font-title text-2xl leading-tight wrap-anywhere text-red-deep">¿Eliminar la carta de {name}?</h2>
-      <p className="mt-2 text-lg">Saldrá del buzón para toda la familia y no se podrá recuperar.</p>
+      <p className="mt-2 text-lg">Saldrá del árbol para toda la familia y no se podrá recuperar.</p>
       {error && (
         <p role="alert" className="field-error">
           {error}

@@ -1,6 +1,6 @@
 # Cartas de Navidad
 
-Un buzón navideño familiar para el juego del Amigo Secreto. Cada integrante escribe una carta con lo que le gustaría recibir, y toda la familia puede leerlas.
+Un árbol de Navidad familiar para el juego del Amigo Secreto. Cada integrante cuelga una carta cerrada con lo que le gustaría recibir, y toda la familia puede abrirlas.
 
 **Sitio:** https://cartas-de-navidad.pages.dev
 
@@ -9,10 +9,13 @@ Un buzón navideño familiar para el juego del Amigo Secreto. Cada integrante es
 ## Qué hace
 
 - Escribir, leer, editar y eliminar cartas.
-- Cinco diseños de carta, asignados automáticamente para que el buzón se mantenga variado.
-- Las cartas crecen con el texto: nada se recorta.
-- Cada integrante que escribe enciende una luz de la guirnalda.
-- El borrador de una carta nueva se guarda en el celular hasta enviarla.
+- Las cartas cuelgan cerradas del árbol, con el nombre de su autor. Al tocarlas, el sobre se abre y sale el papel.
+- Seis diseños para elegir al escribir: Clásica dorada, Bosque encantado, Nochebuena, Pergamino mágico, Sueño de Navidad e Invierno brillante.
+- Al publicar, la carta se dobla, se sella y vuela hasta su rama.
+- El árbol crece con las cartas; los sobres y los nombres no se encogen.
+- El borrador (texto y diseño) se guarda en el celular hasta colgar la carta.
+- Si la conexión falla, reintentar no duplica la carta.
+- Respeta la preferencia de menos movimiento del dispositivo.
 
 ## Cómo está hecho
 
@@ -39,7 +42,11 @@ GitHub ──► Cloudflare Pages (React, Vite, TypeScript, Tailwind)
 | PUT    | `/api/letters/:id` | Modifica nombre y contenido      |
 | DELETE | `/api/letters/:id` | Elimina una carta                |
 
-El cuerpo de POST y PUT es `{ "participant_name": "...", "content": "..." }`. Límites: 60 y 5000 caracteres.
+El cuerpo de POST y PUT es `{ "participant_name": "...", "content": "...", "design_variant": "..." }`. Límites: 60 y 5000 caracteres.
+
+`design_variant` admite `classic-gold`, `enchanted-forest`, `christmas-eve`, `magical-parchment`, `christmas-dream` y `winter-sparkle`. Los cinco diseños de la primera versión se traducen al leer (`LEGACY_DESIGNS` en `worker/src/services/letters.ts`), sin modificar las filas guardadas.
+
+POST acepta también un `id` (UUID) creado por el navegador: repetir el envío con el mismo `id` actualiza esa carta en lugar de crear otra.
 
 ## Ejecutar en tu computador
 

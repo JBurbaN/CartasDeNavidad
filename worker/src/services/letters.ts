@@ -1,5 +1,21 @@
-export const DESIGN_VARIANTS = ["dorado", "pino", "sobre", "pergamino", "estrellas"] as const;
+export const DESIGN_VARIANTS = [
+  "classic-gold",
+  "enchanted-forest",
+  "christmas-eve",
+  "magical-parchment",
+  "christmas-dream",
+  "winter-sparkle",
+] as const;
 export type DesignVariant = (typeof DESIGN_VARIANTS)[number];
+
+/** Diseños de la primera versión. Se traducen al leer; las filas guardadas no se tocan. */
+const LEGACY_DESIGNS: Record<string, DesignVariant> = {
+  dorado: "classic-gold",
+  pino: "enchanted-forest",
+  sobre: "christmas-eve",
+  pergamino: "magical-parchment",
+  estrellas: "christmas-dream",
+};
 
 export interface Letter {
   id: string;
@@ -10,61 +26,66 @@ export interface Letter {
   updated_at: string;
 }
 
+type LetterRow = Omit<Letter, "design_variant"> & { design_variant: string };
+
 export interface LetterInput {
   participant_name: string;
   content: string;
+  /** Si falta (pestañas con la versión anterior), se usa el actual o el clásico. */
+  design_variant?: DesignVariant;
+}
+
+export function isDesignVariant(value: unknown): value is DesignVariant {
+  return (DESIGN_VARIANTS as readonly unknown[]).includes(value);
+}
+
+function toLetter(row: LetterRow): Letter {
+  const stored = row.design_variant;
+  return { ...row, design_variant: isDesignVariant(stored) ? stored : (LEGACY_DESIGNS[stored] ?? "classic-gold") };
 }
 
 export async function listLetters(db: D1Database): Promise<Letter[]> {
-  const { results } = await db.prepare("SELECT * FROM letters ORDER BY created_at DESC, id").all<Letter>();
-  return results;
+  const { results } = await db.prepare("SELECT * FROM letters ORDER BY created_at DESC, id").all<LetterRow>();
+  return results.map(toLetter);
 }
 
-export function getLetter(db: D1Database, id: string): Promise<Letter | null> {
-  return db.prepare("SELECT * FROM letters WHERE id = ?").bind(id).first<Letter>();
+export async function getLetter(db: D1Database, id: string): Promise<Letter | null> {
+  const row = await db.prepare("SELECT * FROM letters WHERE id = ?").bind(id).first<LetterRow>();
+  return row && toLetter(row);
 }
 
-/** Asigna el estilo menos usado, para que el buzón se mantenga variado. */
-async function nextVariant(db: D1Database): Promise<DesignVariant> {
-  const { results } = await db
-    .prepare("SELECT design_variant, COUNT(*) AS total FROM letters GROUP BY design_variant")
-    .all<{ design_variant: string; total: number }>();
-  const used = new Map(results.map((row) => [row.design_variant, row.total]));
-  return DESIGN_VARIANTS.reduce((best, variant) =>
-    (used.get(variant) ?? 0) < (used.get(best) ?? 0) ? variant : best,
-  );
-}
-
-export async function createLetter(db: D1Database, input: LetterInput): Promise<Letter> {
+/**
+ * El identificador lo propone quien escribe. Si la conexión se corta después de
+ * guardar y la persona reintenta, se actualiza la misma carta en vez de duplicarla.
+ */
+export async function createLetter(db: D1Database, input: LetterInput, id: string): Promise<Letter> {
   const now = new Date().toISOString();
-  const letter: Letter = {
-    id: crypto.randomUUID(),
-    ...input,
-    design_variant: await nextVariant(db),
-    created_at: now,
-    updated_at: now,
-  };
-  await db
+  const row = await db
     .prepare(
-      "INSERT INTO letters (id, participant_name, content, design_variant, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+      `INSERT INTO letters (id, participant_name, content, design_variant, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET
+         participant_name = excluded.participant_name,
+         content = excluded.content,
+         design_variant = excluded.design_variant,
+         updated_at = excluded.updated_at
+       RETURNING *`,
     )
-    .bind(
-      letter.id,
-      letter.participant_name,
-      letter.content,
-      letter.design_variant,
-      letter.created_at,
-      letter.updated_at,
-    )
-    .run();
-  return letter;
+    .bind(id, input.participant_name, input.content, input.design_variant ?? "classic-gold", now, now)
+    .first<LetterRow>();
+  return toLetter(row!);
 }
 
-export function updateLetter(db: D1Database, id: string, input: LetterInput): Promise<Letter | null> {
-  return db
-    .prepare("UPDATE letters SET participant_name = ?, content = ?, updated_at = ? WHERE id = ? RETURNING *")
-    .bind(input.participant_name, input.content, new Date().toISOString(), id)
-    .first<Letter>();
+export async function updateLetter(db: D1Database, id: string, input: LetterInput): Promise<Letter | null> {
+  const row = await db
+    .prepare(
+      `UPDATE letters
+       SET participant_name = ?, content = ?, design_variant = COALESCE(?, design_variant), updated_at = ?
+       WHERE id = ? RETURNING *`,
+    )
+    .bind(input.participant_name, input.content, input.design_variant ?? null, new Date().toISOString(), id)
+    .first<LetterRow>();
+  return row && toLetter(row);
 }
 
 export async function deleteLetter(db: D1Database, id: string): Promise<boolean> {

@@ -1,4 +1,4 @@
-export type DesignVariant = "dorado" | "pino" | "sobre" | "pergamino" | "estrellas";
+import type { DesignVariant } from "./designs";
 
 export interface Letter {
   id: string;
@@ -12,6 +12,7 @@ export interface Letter {
 export interface LetterInput {
   participant_name: string;
   content: string;
+  design_variant: DesignVariant;
 }
 
 // Los mismos límites están en worker/src/routes/letters.ts
@@ -29,7 +30,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method = "GET", body?: LetterInput): Promise<T> {
+async function request<T>(path: string, method = "GET", body?: object): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}/api/letters${path}`, {
@@ -52,7 +53,9 @@ async function request<T>(path: string, method = "GET", body?: LetterInput): Pro
 
 export const lettersApi = {
   list: () => request<{ letters: Letter[] }>("").then((data) => data.letters),
-  create: (input: LetterInput) => request<{ letter: Letter }>("", "POST", input).then((data) => data.letter),
+  /** El id lo crea quien escribe: reintentar un envío nunca duplica la carta. */
+  create: (id: string, input: LetterInput) =>
+    request<{ letter: Letter }>("", "POST", { id, ...input }).then((data) => data.letter),
   update: (id: string, input: LetterInput) =>
     request<{ letter: Letter }>(`/${id}`, "PUT", input).then((data) => data.letter),
   remove: (id: string) => request<void>(`/${id}`, "DELETE"),

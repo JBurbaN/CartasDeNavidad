@@ -3,6 +3,7 @@ import {
   createLetter,
   deleteLetter,
   getLetter,
+  isDesignVariant,
   listLetters,
   updateLetter,
   type LetterInput,
@@ -12,8 +13,9 @@ import {
 const MAX_NAME = 60;
 const MAX_CONTENT = 5000;
 const MAX_BODY_BYTES = 64 * 1024;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-async function readInput(request: Request): Promise<LetterInput> {
+async function readInput(request: Request): Promise<LetterInput & { id: string }> {
   if (!request.headers.get("Content-Type")?.includes("application/json")) {
     throw new HttpError(415, "La carta debe enviarse en formato JSON.");
   }
@@ -28,7 +30,7 @@ async function readInput(request: Request): Promise<LetterInput> {
     throw new HttpError(400, "No pudimos leer la carta. Inténtalo de nuevo.");
   }
 
-  const { participant_name, content } = (body ?? {}) as Record<string, unknown>;
+  const { id = crypto.randomUUID(), participant_name, content, design_variant } = (body ?? {}) as Record<string, unknown>;
   const name = typeof participant_name === "string" ? participant_name.trim().replace(/\s+/g, " ") : "";
   const text = typeof content === "string" ? content.replace(/\r\n?/g, "\n").trim() : "";
 
@@ -37,14 +39,20 @@ async function readInput(request: Request): Promise<LetterInput> {
   if (name.length > MAX_NAME) throw new HttpError(400, `El nombre puede tener hasta ${MAX_NAME} caracteres.`);
   if (text.length > MAX_CONTENT) throw new HttpError(400, `La carta puede tener hasta ${MAX_CONTENT} caracteres.`);
 
-  return { participant_name: name, content: text };
+  if (design_variant !== undefined && !isDesignVariant(design_variant)) {
+    throw new HttpError(400, "Elige uno de los seis diseños de carta.");
+  }
+  if (typeof id !== "string" || !UUID.test(id)) throw new HttpError(400, "El identificador de la carta no es válido.");
+
+  return { id, participant_name: name, content: text, design_variant };
 }
 
 export async function handleLetters(request: Request, db: D1Database, id?: string): Promise<Response> {
   if (!id) {
     if (request.method === "GET") return Response.json({ letters: await listLetters(db) });
     if (request.method === "POST") {
-      return Response.json({ letter: await createLetter(db, await readInput(request)) }, { status: 201 });
+      const input = await readInput(request);
+      return Response.json({ letter: await createLetter(db, input, input.id) }, { status: 201 });
     }
     throw new HttpError(405, "Método no permitido.");
   }

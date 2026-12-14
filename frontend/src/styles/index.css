@@ -8,7 +8,6 @@
   --color-snow: #fffaf0;
   --color-cream: #f7eeda;
   --color-gold: #c9a24f;
-  --color-wood: #4a2d1c;
   --color-ink: #33261d;
   --color-ink-soft: #6a5645;
   --font-title: "Berkshire Swash", Georgia, serif;
@@ -18,7 +17,7 @@
 
 @layer base {
   html {
-    background: var(--color-wood);
+    background: #f4f8f6;
     -webkit-text-size-adjust: 100%;
   }
   html.modal-open {
@@ -45,105 +44,6 @@
 }
 
 @layer components {
-  /* Portada */
-  .hero {
-    position: relative;
-    overflow: hidden;
-    background: radial-gradient(120% 90% at 50% 100%, #2a5948, transparent 70%), var(--color-pine-night);
-    color: var(--color-cream);
-  }
-  .hero__inner {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    max-width: 68rem;
-    margin-inline: auto;
-    padding: 5.75rem 1.25rem 0;
-    text-align: center;
-  }
-  .hero__text {
-    max-width: 34rem;
-  }
-  .hero h1 {
-    font-size: clamp(2.6rem, 12.5vw, 4.9rem);
-    line-height: 1.02;
-    color: var(--color-snow);
-    text-wrap: balance;
-  }
-  .hero__lead {
-    margin: 0.9rem auto 1.5rem;
-    max-width: 30rem;
-    font-size: 1.2rem;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-  .hero__facts {
-    margin-top: 1.5rem;
-  }
-  .hero__facts dl {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.2rem 1.75rem;
-  }
-  .hero__facts dl div {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: baseline;
-    gap: 0.4rem;
-  }
-  .hero__facts dd {
-    font-family: var(--font-title);
-    font-size: 1.9rem;
-    line-height: 1.1;
-    color: #f0c765;
-  }
-  .hero__facts p {
-    margin-top: 0.35rem;
-    overflow-wrap: anywhere;
-    color: #cfdccd;
-  }
-  .hero__mailbox {
-    width: min(64vw, 16.5rem);
-    margin-top: 1rem;
-    overflow: visible;
-  }
-  .hero__snow {
-    position: absolute;
-    inset: auto 0 -1px;
-    width: 100%;
-    height: 2.4rem;
-    fill: var(--color-snow);
-  }
-  @media (min-width: 800px) {
-    .hero__inner {
-      grid-template-columns: 1.15fr 1fr;
-      align-items: end;
-      justify-items: start;
-      gap: 2rem;
-      padding: 7rem 2rem 0;
-      text-align: left;
-    }
-    .hero__text {
-      padding-bottom: 6rem;
-    }
-    .hero__lead {
-      margin-inline: 0;
-      font-size: 1.3rem;
-    }
-    .hero__facts dl {
-      justify-content: flex-start;
-    }
-    .hero__mailbox {
-      width: 100%;
-      max-width: 25rem;
-      justify-self: center;
-    }
-    .hero__snow {
-      height: 3.5rem;
-    }
-  }
-
   .mailbox-flag {
     transform-origin: 252px 196px;
     transform: rotate(88deg);
@@ -151,97 +51,6 @@
   }
   .mailbox-flag[data-up] {
     transform: none;
-  }
-
-  /* Guirnalda */
-  .garland {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4.5rem;
-  }
-  .garland svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .garland path {
-    fill: none;
-    stroke: #0b1f19;
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
-  }
-  .bulb {
-    position: absolute;
-    width: 11px;
-    height: 16px;
-    margin-left: -5.5px;
-    border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
-    background: color-mix(in srgb, var(--bulb) 28%, #24463b);
-    transition:
-      background 600ms,
-      box-shadow 600ms;
-  }
-  .bulb::before {
-    content: "";
-    position: absolute;
-    inset: -3px 3px auto;
-    height: 5px;
-    border-radius: 1px;
-    background: #0b1f19;
-  }
-  .bulb[data-lit] {
-    background: var(--bulb);
-    box-shadow:
-      0 0 10px 2px color-mix(in srgb, var(--bulb) 65%, transparent),
-      0 4px 26px 8px color-mix(in srgb, var(--bulb) 30%, transparent);
-    animation: twinkle 5s ease-in-out calc(var(--i) * -0.9s) infinite;
-  }
-
-  .snowfall {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .snowfall span {
-    position: absolute;
-    top: 0;
-    border-radius: 50%;
-    background: var(--color-snow);
-    opacity: 0.55;
-    animation: snow linear infinite;
-  }
-
-  /* Mesa de madera */
-  .table-top {
-    min-height: 60vh;
-    background:
-      linear-gradient(rgb(0 0 0 / 0.22), transparent 7rem),
-      repeating-linear-gradient(
-        90deg,
-        rgb(0 0 0 / 0.28) 0 2px,
-        rgb(255 220 170 / 0.05) 2px 4px,
-        transparent 4px 11rem,
-        rgb(0 0 0 / 0.07) 11rem 22rem
-      ),
-      var(--color-wood);
-  }
-
-  /* Una columna en el celular; desde tablet, cuadrícula que encaja alturas distintas. */
-  @media (min-width: 680px) {
-    .letter-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 1.75rem;
-      grid-auto-rows: 1px;
-      grid-auto-flow: dense;
-      align-items: start;
-    }
-  }
-  @media (min-width: 1080px) {
-    .letter-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
 
   /* Botones */
@@ -287,6 +96,10 @@
   }
   .button--plain:hover:not(:disabled) {
     background: rgb(201 162 79 / 0.16);
+  }
+  .button--cream {
+    background: var(--color-snow);
+    color: var(--color-ink);
   }
   .quiet-button {
     display: inline-flex;
@@ -348,17 +161,6 @@
     opacity: 0;
     transition: opacity 170ms;
   }
-  .modal--read {
-    width: min(100%, 44rem);
-    max-height: 100dvh;
-    overflow-y: auto;
-    padding: max(0.5rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom));
-    animation: none;
-  }
-  .modal--read .letter {
-    transform-origin: top;
-    animation: unfold 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
   .modal--confirm {
     width: min(calc(100% - 2rem), 29rem);
     border-radius: 0.75rem;
@@ -390,9 +192,13 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.5rem;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .compose__fields > * {
+    flex: none;
   }
   .compose__actions {
     display: flex;
@@ -436,9 +242,9 @@
     border-color: var(--color-red);
   }
   .field--letter {
-    flex: 1;
-    min-height: 15rem;
-    resize: none;
+    min-height: 16rem;
+    resize: vertical;
+    field-sizing: content;
     font-family: var(--font-letter);
     line-height: 1.5;
   }
@@ -466,21 +272,6 @@
     background: var(--color-snow);
     font-size: 1.125rem;
   }
-  .empty {
-    max-width: 30rem;
-    margin-inline: auto;
-    padding: 2.25rem 1.5rem 2.5rem;
-    border-radius: 4px;
-    background: var(--color-cream);
-    box-shadow: 0 14px 30px rgb(0 0 0 / 0.35);
-    text-align: center;
-  }
-  .paper-loading {
-    border-radius: 3px;
-    background: var(--color-cream);
-    opacity: 0.35;
-    animation: breathe 1.6s ease-in-out infinite alternate;
-  }
   .toast-area {
     position: fixed;
     inset: auto 0 max(1.25rem, env(safe-area-inset-bottom));
@@ -504,30 +295,8 @@
     box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
     animation: sheet-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .letter-arrives {
-    animation: arrive 480ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
 }
 
-@keyframes twinkle {
-  50% {
-    filter: brightness(0.78);
-  }
-}
-@keyframes snow {
-  from {
-    transform: translate(0, -10px);
-  }
-  to {
-    transform: translate(28px, 46rem);
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(-18px) rotate(-1deg);
-  }
-}
 @keyframes sheet-in {
   from {
     opacity: 0;
@@ -545,12 +314,6 @@
     opacity: 0;
   }
 }
-@keyframes breathe {
-  to {
-    opacity: 0.6;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

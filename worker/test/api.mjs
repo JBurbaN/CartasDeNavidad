@@ -58,6 +58,40 @@ try {
     assert.ok(data.letter.updated_at > before.updated_at);
   });
 
+  await check("guarda, recupera y cambia cada uno de los seis diseños", async () => {
+    const designs = [
+      "classic-gold",
+      "enchanted-forest",
+      "christmas-eve",
+      "magical-parchment",
+      "christmas-dream",
+      "winter-sparkle",
+    ];
+    const base = { participant_name: "Prueba Diseño", content: "Un deseo." };
+    for (const design_variant of designs) {
+      const { status, data } = await call("POST", "/api/letters", { ...base, design_variant });
+      assert.equal(status, 201);
+      created.push(data.letter.id);
+      assert.equal((await call("GET", `/api/letters/${data.letter.id}`)).data.letter.design_variant, design_variant);
+    }
+    const path = `/api/letters/${created.at(-1)}`;
+    assert.equal((await call("PUT", path, { ...base, design_variant: designs[0] })).data.letter.design_variant, designs[0]);
+    assert.equal((await call("PUT", path, base)).data.letter.design_variant, designs[0], "sin diseño conserva el actual");
+    assert.equal((await call("PUT", path, { ...base, design_variant: "dorado" })).status, 400);
+    assert.equal((await call("POST", "/api/letters", { ...base, design_variant: "otro" })).status, 400);
+  });
+
+  await check("reintentar con el mismo identificador no duplica la carta", async () => {
+    const id = crypto.randomUUID();
+    created.push(id);
+    const letter = { id, participant_name: "Prueba Reintento", content: "Una vez.", design_variant: "christmas-eve" };
+    await call("POST", "/api/letters", letter);
+    assert.equal((await call("POST", "/api/letters", letter)).status, 201);
+    const { letters } = (await call("GET", "/api/letters")).data;
+    assert.equal(letters.filter((item) => item.id === id || item.participant_name === "Prueba Reintento").length, 1);
+    assert.equal((await call("POST", "/api/letters", { ...letter, id: "no-es-uuid" })).status, 400);
+  });
+
   await check("rechaza datos vacíos, excesivos o mal formados", async () => {
     const post = async (body) => (await call("POST", "/api/letters", body)).status;
     assert.equal(await post({ participant_name: " ", content: "Hola" }), 400);

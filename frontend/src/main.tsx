@@ -6,6 +6,8 @@ import "@fontsource/alegreya-sans/latin-700.css";
 import "@fontsource/caveat/latin-600.css";
 import "@fontsource/parisienne/latin-400.css";
 import "./styles/index.css";
+import "./styles/tree.css";
+import "./styles/envelopes.css";
 import "./styles/letters.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
